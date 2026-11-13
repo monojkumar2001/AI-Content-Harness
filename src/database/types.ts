@@ -1,4 +1,4 @@
-export const PIPELINE_TYPES = ['general', 'dental_asmr', 'custom'] as const;
+export const PIPELINE_TYPES = ['general', 'dental_asmr', 'custom', 'japanese-vocab'] as const;
 export type PipelineType = (typeof PIPELINE_TYPES)[number];
 
 export const PLATFORMS = ['youtube', 'facebook', 'instagram', 'other'] as const;
@@ -183,5 +183,21 @@ export interface WorkflowLogRow {
   level: LogLevel;
   message: string;
   metadata: string | null;
+  created_at: string;
+}
+
+export const SUBTITLE_SEGMENT_SOURCES = ['uploaded_srt', 'embedded', 'job_cues'] as const;
+export type SubtitleSegmentSource = (typeof SUBTITLE_SEGMENT_SOURCES)[number];
+
+export interface SubtitleSegmentRow {
+  id: string;
+  project_id: string;
+  asset_id: string;
+  job_id: string | null;
+  text: string;
+  start_seconds: number;
+  end_seconds: number;
+  language: string | null;
+  source: SubtitleSegmentSource;
   created_at: string;
 }

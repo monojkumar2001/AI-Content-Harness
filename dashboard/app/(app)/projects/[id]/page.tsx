@@ -12,6 +12,7 @@ import {
 } from '@/lib/api/projects';
 import { listJobsByProject } from '@/lib/api/jobs';
 import { listAssetsByProject } from '@/lib/api/assets';
+import { listProjectVideos } from '@/lib/api/videos';
 import { userFacingMessage } from '@/lib/api/errors';
 import { useAuth } from '@/lib/auth/auth-context';
 import { roleHasPermission } from '@/lib/permissions';
@@ -24,6 +25,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { Spinner } from '@/components/ui/Spinner';
 import { JobStatusBadge } from '@/components/ui/StatusBadge';
 import { ProjectForm, type ProjectFormValues } from '@/components/projects/ProjectForm';
+import { VideoUploadPanel } from '@/components/projects/VideoUploadPanel';
 
 export default function ProjectDetailPage() {
   const params = useParams<{ id: string }>();
@@ -33,6 +35,7 @@ export default function ProjectDetailPage() {
   const [project, setProject] = useState<Project | null>(null);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [assets, setAssets] = useState<Asset[]>([]);
+  const [videos, setVideos] = useState<Asset[]>([]);
   const [members, setMembers] = useState<ProjectMember[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -42,15 +45,17 @@ export default function ProjectDetailPage() {
 
   const load = useCallback(async () => {
     try {
-      const [nextProject, nextJobs, nextAssets, nextMembers] = await Promise.all([
+      const [nextProject, nextJobs, nextAssets, nextVideos, nextMembers] = await Promise.all([
         getProject(params.id),
         listJobsByProject(params.id),
         listAssetsByProject(params.id),
+        listProjectVideos(params.id).catch(() => [] as Asset[]),
         listMembers(params.id).catch(() => [] as ProjectMember[]),
       ]);
       setProject(nextProject);
       setJobs(nextJobs);
       setAssets(nextAssets);
+      setVideos(nextVideos);
       setMembers(nextMembers);
       setError(null);
     } catch (err) {
@@ -156,6 +161,13 @@ export default function ProjectDetailPage() {
           </div>
         )}
       </section>
+
+      <VideoUploadPanel
+        projectId={project.id}
+        videos={videos}
+        canUpload={canJobs}
+        onUploaded={load}
+      />
 
       <section className="panel">
         <h2 className="panel-title">Assets</h2>

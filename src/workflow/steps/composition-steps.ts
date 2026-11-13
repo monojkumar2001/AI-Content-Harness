@@ -193,10 +193,12 @@ function resolveFlags(context: WorkflowContext): {
   const input = context.inputData;
 
   const silentAsmr = input.silentAsmr === true || settings.silentAsmr === true;
-  const voiceoverEnabled =
-    !silentAsmr &&
-    input.voiceoverEnabled !== false &&
-    settings.voiceoverEnabled !== false;
+  const bundaiDefaults = context.job.pipeline_type === 'japanese-vocab';
+  const voiceoverEnabled = bundaiDefaults
+    ? input.voiceoverEnabled === true && !silentAsmr
+    : !silentAsmr &&
+      input.voiceoverEnabled !== false &&
+      settings.voiceoverEnabled !== false;
 
   const musicAsset = findMusicAsset(context.job.id, context.project.id);
   const backgroundMusicEnabled =
@@ -247,7 +249,7 @@ function resolveFlags(context: WorkflowContext): {
   };
 }
 
-function createCompositionStep(stepName: string): WorkflowStepDefinition {
+export function createCompositionStep(stepName: string): WorkflowStepDefinition {
   return {
     name: stepName,
     async execute(context) {

@@ -29,6 +29,15 @@ export function userFacingMessage(error: unknown): string {
         return error.message || 'This action conflicts with the current state.';
       case 422:
       case 400:
+        if (error.code === 'VALIDATION_ERROR' && Array.isArray(error.details)) {
+          const issues = error.details as Array<{ path?: Array<string | number>; message?: string }>;
+          const topicIssue = issues.find((issue) => issue.path?.includes('topic'));
+          if (topicIssue?.message?.toLowerCase().includes('too big')) {
+            return 'Topic is too long. Keep it under 4000 characters, or leave it empty and use only the title.';
+          }
+          const first = issues.find((issue) => issue.message)?.message;
+          if (first) return first;
+        }
         return error.message || 'Please check your input and try again.';
       case 429:
         return 'Too many requests. Please wait a moment and try again.';

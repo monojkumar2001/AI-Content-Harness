@@ -1,8 +1,8 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { detectFfmpegAvailability } from '../../../media/ffmpeg/services/ffmpeg-availability.service.js';
-import { generateSolidColorClip } from '../../../media/ffmpeg/services/color-clip.service.js';
+import { generateStillImageClip } from '../../../media/ffmpeg/services/still-clip.service.js';
 import { VideoProviderError } from '../errors/video-provider.error.js';
 import type { VideoProvider } from '../interfaces/video-provider.interface.js';
 import {
@@ -112,8 +112,9 @@ export class MockVideoProvider implements VideoProvider {
       defaultAspectRatio: '9:16',
     });
 
+    const characterLocked = parsed.metadata?.characterLocked === true;
     const durationSeconds = Math.min(
-      3,
+      characterLocked ? 30 : 3,
       Math.max(1, parsed.durationSeconds ?? 1),
     );
 
@@ -125,13 +126,15 @@ export class MockVideoProvider implements VideoProvider {
       if (availability.ready) {
         const dir = await mkdtemp(path.join(tmpdir(), 'mock-video-'));
         const outputPath = path.join(dir, 'clip.mp4');
+        const stillPath = path.join(dir, 'still.bin');
         try {
-          await generateSolidColorClip({
+          await writeFile(stillPath, parsed.sourceImage.bytes);
+          await generateStillImageClip({
+            inputPath: stillPath,
             outputPath,
             width: dims.width,
             height: dims.height,
             durationSeconds,
-            color: `c=0x${((dims.width * 17 + dims.height * 31) % 0xffffff).toString(16).padStart(6, '0')}`,
           });
           const bytes = await readFile(outputPath);
           return {

@@ -19,6 +19,7 @@ export {
 } from './services/ffmpeg-availability.service.js';
 export { probeMedia } from './services/ffprobe.service.js';
 export { generateSolidColorClip } from './services/color-clip.service.js';
+export { generateStillImageClip } from './services/still-clip.service.js';
 export {
   getFfmpegRunner,
   resetFfmpegRunnerForTests,

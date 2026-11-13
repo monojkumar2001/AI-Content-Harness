@@ -1,6 +1,9 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { env } from '../../config/env.js';
 import { createLog } from '../../database/repositories/workflow-log.repository.js';
-import { getAssetsByJob } from '../../database/repositories/asset.repository.js';
+import { getAssetById, getAssetsByJob } from '../../database/repositories/asset.repository.js';
+import { storageRoot } from '../../storage/paths.js';
 import { assetService } from '../../modules/assets/asset.service.js';
 import { dentalAsmrImagePrompt } from '../../prompts/dental-asmr/image.prompt.js';
 import { generalImagePrompt } from '../../prompts/general/image.prompt.js';
@@ -47,6 +50,26 @@ function resolveAspectRatio(context: WorkflowContext): ImageAspectRatio {
     return fromSettings;
   }
   return env.IMAGE_DEFAULT_ASPECT_RATIO;
+}
+
+function absAssetPath(filePath: string): string {
+  return path.isAbsolute(filePath) ? filePath : path.join(storageRoot(), filePath);
+}
+
+function resolveCharacterAsset(context: WorkflowContext) {
+  const id = context.inputData.characterImageAssetId;
+  if (typeof id !== 'string' || !id.trim()) return null;
+  const asset = getAssetById(id);
+  if (!asset || asset.project_id !== context.project.id || asset.file_type !== 'image') {
+    return null;
+  }
+  const metadata = asset.metadata
+    ? parseJson<Record<string, unknown>>(asset.metadata, {})
+    : {};
+  if (metadata.role !== 'character_reference' && metadata.assetRole !== 'character_reference') {
+    return null;
+  }
+  return asset;
 }
 
 function findExistingSceneAsset(jobId: string, sceneNumber: number) {
@@ -106,6 +129,7 @@ function createSceneImageStep(
 
       const generated: Array<Record<string, unknown>> = [];
       const previousVisualHints: string[] = [];
+      const character = resolveCharacterAsset(context);
 
       for (const scene of scenes) {
         const existing = findExistingSceneAsset(context.job.id, scene.scene_number);
@@ -120,6 +144,66 @@ function createSceneImageStep(
             level: 'info',
             message: 'scene_image_reused',
             metadata: { sceneNumber: scene.scene_number, assetId: existing.assetId },
+          });
+          continue;
+        }
+
+        if (character) {
+          const bytes = await readFile(absAssetPath(character.file_path));
+          const validated = validateImageBytes(bytes, { maxBytes: env.IMAGE_MAX_FILE_BYTES });
+          const filename = buildUniqueImageFilename(scene.scene_number, validated.format);
+          const written = await writeImageAssetFile({
+            projectId: context.project.id,
+            jobId: context.job.id,
+            filename,
+            bytes,
+          });
+          const asset = assetService.create({
+            projectId: context.project.id,
+            jobId: context.job.id,
+            filename: written.filename,
+            originalFilename: character.original_filename,
+            filePath: written.relativePath,
+            fileType: 'image',
+            mimeType: validated.mimeType,
+            fileSize: validated.fileSize,
+            metadata: {
+              provider: 'upload',
+              model: 'character-lock',
+              sceneNumber: scene.scene_number,
+              format: validated.format,
+              aspectRatio,
+              characterLocked: true,
+              sourceCharacterAssetId: character.id,
+              isMockFixture: false,
+            },
+          });
+          generated.push({
+            assetId: asset.id,
+            filename: asset.filename,
+            filePath: asset.filePath,
+            sceneNumber: scene.scene_number,
+            reused: false,
+            provider: 'upload',
+            model: 'character-lock',
+            format: validated.format,
+            fileSize: validated.fileSize,
+            prompt: scene.visual_description,
+            characterLocked: true,
+          });
+          if (scene.visual_description) {
+            previousVisualHints.push(scene.visual_description);
+          }
+          createLog({
+            jobId: context.job.id,
+            stepName,
+            level: 'info',
+            message: 'scene_image_character_locked',
+            metadata: {
+              sceneNumber: scene.scene_number,
+              assetId: asset.id,
+              sourceCharacterAssetId: character.id,
+            },
           });
           continue;
         }

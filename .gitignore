@@ -3,8 +3,6 @@ node_modules/
 dashboard/node_modules/
 
 # Environment & secrets
-.env
-.env.local
 .env.*.local
 !.env.example
 
@@ -27,8 +25,8 @@ storage/assets/
 # OS / IDE
 .DS_Store
 Thumbs.db
-.vscode/
 .idea/
 
 # Coverage / test artifacts
 coverage/
+config.bat

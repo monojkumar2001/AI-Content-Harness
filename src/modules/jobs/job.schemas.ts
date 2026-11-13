@@ -4,7 +4,7 @@ import { JOB_STATUSES, PIPELINE_TYPES } from '../../database/types.js';
 export const createJobSchema = z.object({
   projectId: z.string().uuid(),
   title: z.string().trim().min(1).max(200),
-  topic: z.string().trim().min(1).max(500),
+  topic: z.string().trim().min(1).max(4000),
   pipelineType: z.enum(PIPELINE_TYPES),
   inputData: z.record(z.string(), z.unknown()).optional().default({}),
 });
@@ -12,7 +12,7 @@ export const createJobSchema = z.object({
 export const updateJobSchema = z
   .object({
     title: z.string().trim().min(1).max(200).optional(),
-    topic: z.string().trim().min(1).max(500).optional(),
+    topic: z.string().trim().min(1).max(4000).optional(),
     pipelineType: z.enum(PIPELINE_TYPES).optional(),
     inputData: z.record(z.string(), z.unknown()).optional(),
     outputData: z.record(z.string(), z.unknown()).nullable().optional(),

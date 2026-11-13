@@ -1,4 +1,4 @@
-export type PipelineType = 'general' | 'dental_asmr' | 'custom';
+export type PipelineType = 'general' | 'dental_asmr' | 'custom' | 'japanese-vocab';
 export type Platform = 'youtube' | 'facebook' | 'instagram' | 'other';
 export type ProjectStatus = 'active' | 'archived' | 'draft';
 export type ProjectRole = 'owner' | 'editor' | 'reviewer';
@@ -232,6 +232,7 @@ export const PIPELINE_OPTIONS: Array<{ value: PipelineType; label: string }> = [
   { value: 'general', label: 'General' },
   { value: 'dental_asmr', label: 'Dental ASMR' },
   { value: 'custom', label: 'Custom' },
+  { value: 'japanese-vocab', label: 'Japanese vocab (Bundai)' },
 ];
 
 export const PLATFORM_OPTIONS: Array<{ value: Platform; label: string }> = [

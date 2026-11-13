@@ -22,7 +22,7 @@ describe('Phase 3 workflow orchestrator', () => {
     const pipelines = listWorkflowPipelines();
     assert.deepEqual(
       pipelines.map((p) => p.id).sort(),
-      ['custom', 'dental_asmr', 'general'],
+      ['custom', 'dental_asmr', 'general', 'japanese-vocab'],
     );
 
     const general = getWorkflowPipeline('general');

@@ -255,6 +255,7 @@ function createSceneVideoStep(
               projectId: context.project.id,
               sceneNumber: scene.scene_number,
               sourceImageAssetId: resolvedImage.id,
+              characterLocked: imageMeta.characterLocked === true,
             },
           });
         } catch (error) {
