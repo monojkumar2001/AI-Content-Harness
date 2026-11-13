@@ -13,6 +13,8 @@ import { musicRoutes } from './modules/music/music.routes.js';
 import { projectRoutes } from './modules/projects/project.routes.js';
 import { reviewRoutes } from './modules/reviews/review.routes.js';
 import { ttsRoutes } from './modules/tts/tts.routes.js';
+import { characterRoutes } from './modules/characters/character.routes.js';
+import { videoRoutes } from './modules/videos/video.routes.js';
 import { workflowLogRoutes } from './modules/workflow-logs/workflow-log.routes.js';
 
 export function createApp() {
@@ -28,6 +30,8 @@ export function createApp() {
   app.use('/api', projectRoutes);
   app.use('/api', jobRoutes);
   app.use('/api', assetRoutes);
+  app.use('/api', videoRoutes);
+  app.use('/api', characterRoutes);
   app.use('/api', workflowLogRoutes);
   app.use('/api', aiRoutes);
   app.use('/api', mediaRoutes);

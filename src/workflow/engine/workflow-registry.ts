@@ -3,12 +3,14 @@ import type { PipelineType } from '../../database/types.js';
 import { customPipeline } from '../pipelines/custom/index.js';
 import { dentalAsmrPipeline } from '../pipelines/dental-asmr/index.js';
 import { generalPipeline } from '../pipelines/general/index.js';
+import { japaneseVocabPipeline } from '../pipelines/japanese-vocab/index.js';
 import type { WorkflowPipelineDefinition } from '../types/workflow.types.js';
 
 const pipelines: Record<PipelineType, WorkflowPipelineDefinition> = {
   general: generalPipeline,
   dental_asmr: dentalAsmrPipeline,
   custom: customPipeline,
+  'japanese-vocab': japaneseVocabPipeline,
 };
 
 export function listWorkflowPipelines(): WorkflowPipelineDefinition[] {

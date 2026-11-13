@@ -127,7 +127,7 @@ function collectSceneVideoClips(jobId: string, projectId: string) {
   return clips;
 }
 
-function createAssemblyStep(stepName: string): WorkflowStepDefinition {
+export function createAssemblyStep(stepName: string): WorkflowStepDefinition {
   return {
     name: stepName,
     async execute(context) {
@@ -174,7 +174,8 @@ function createAssemblyStep(stepName: string): WorkflowStepDefinition {
       // Expected scene count from prior video step when available.
       const videoStepOutput =
         context.previousOutputs.generate_scene_videos ??
-        context.previousOutputs.generate_dental_scene_videos;
+        context.previousOutputs.generate_dental_scene_videos ??
+        context.previousOutputs.render_bundai_template;
       const expectedCount =
         typeof videoStepOutput?.videoCount === 'number'
           ? videoStepOutput.videoCount

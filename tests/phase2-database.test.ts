@@ -30,7 +30,7 @@ describe('Phase 2 database layer', () => {
 
     const first = runMigrations({ dbPath: temp.dbPath });
     assert.equal(first.applied.length, 0);
-    assert.equal(first.skipped.length, 7);
+    assert.equal(first.skipped.length, 8);
 
     const status = getMigrationStatus();
     assert.equal(status.every((row) => row.status === 'applied'), true);

@@ -1,4 +1,4 @@
-export type PipelineId = 'general' | 'dental-asmr' | 'custom';
+export type PipelineId = 'general' | 'dental-asmr' | 'custom' | 'japanese-vocab';
 
 export type StepName =
   | 'script'

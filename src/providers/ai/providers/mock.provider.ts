@@ -60,6 +60,9 @@ export class MockAiProvider extends BaseAiProvider implements AiProvider {
       request.prompt.includes('schema named "script"') ||
       (request.prompt.includes('"hashtags"') &&
         request.prompt.includes('"estimated_duration_seconds"'));
+    const wantsClipRank =
+      request.prompt.includes('schema named "clip_rank"') ||
+      request.prompt.includes('"rankedIds"');
 
     let text: string;
     if (isRepairPass && wantsScript) {
@@ -102,6 +105,10 @@ export class MockAiProvider extends BaseAiProvider implements AiProvider {
           },
         ],
       });
+    } else if (wantsClipRank) {
+      const ids = [...request.prompt.matchAll(/id=([0-9a-f-]{8,})/gi)].map((match) => match[1]!);
+      const unique = [...new Set(ids)].slice(0, 5);
+      text = JSON.stringify({ rankedIds: unique.length > 0 ? unique : ['mock-segment'] });
     } else if (wantsScript) {
       text = JSON.stringify({
         title: `${topic} — Short`,

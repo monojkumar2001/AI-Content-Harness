@@ -63,6 +63,11 @@ const envSchema = z
       .int()
       .positive()
       .default(100 * 1024 * 1024),
+    VIDEO_UPLOAD_MAX_BYTES: z.coerce
+      .number()
+      .int()
+      .positive()
+      .default(100 * 1024 * 1024),
     FFMPEG_PATH: z.string().optional().default(''),
     FFPROBE_PATH: z.string().optional().default(''),
     FFMPEG_TIMEOUT_MS: z.coerce.number().int().positive().default(600000),

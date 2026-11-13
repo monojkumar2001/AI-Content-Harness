@@ -3,9 +3,9 @@ import { describe, it } from 'node:test';
 import { getPipeline, listPipelines } from '../src/pipelines/registry.js';
 
 describe('pipelines registry', () => {
-  it('lists general, dental-asmr, and custom', () => {
+  it('lists general, dental-asmr, custom, and japanese-vocab', () => {
     const ids = listPipelines().map((p) => p.id).sort();
-    assert.deepEqual(ids, ['custom', 'dental-asmr', 'general']);
+    assert.deepEqual(ids, ['custom', 'dental-asmr', 'general', 'japanese-vocab']);
   });
 
   it('shares the same high-level step chain', () => {

@@ -816,3 +816,35 @@ Mirrors backend permissions: owners manage project/members; editors manage jobs 
 - No refresh tokens / secure cookie sessions yet
 - No social publishing, analytics, OAuth, or password reset
 - Job progress uses polling (no WebSockets)
+
+## Phase 14 japanese-vocab + own-video upload
+
+Bundai-style 9:16 vocab reels from **user-owned uploaded MP4s**. Existing pipelines (`general`, `dental_asmr`, `custom`) are unchanged. Providers stay **mock** unless `VIDEO_PROVIDER=gemini` (and related env) is set. Keys are read only from `.env`.
+
+### Endpoints
+
+- `POST /api/videos/upload` — multipart field `video` (MP4, max `VIDEO_UPLOAD_MAX_BYTES`, default 100MB) plus `projectId`. FFprobe must confirm a real video. Mock fixtures are rejected. Stored at `{STORAGE_DIR}/{projectId}/uploads/` with asset `role=source_video`.
+- `GET /api/projects/:id/videos` — list uploaded source videos for the project.
+
+### Pipeline `japanese-vocab`
+
+Steps: `validate_input` → `ingest_uploaded_clips` → `build_subtitle_index` → `rank_candidates` → `guardrail_check` → `render_bundai_template` → `assemble` → `compose` → `review`.
+
+- Subtitle index is stored in `subtitle_segments` from **job cues or an SRT you uploaded**. Third-party anime subs are not fetched or bundled.
+- Ranking: heuristic top 50, then mock/LLM re-rank to 5.
+- Guardrail: the target word form must appear in the clip text or the clip is rejected and logged. Wrong clips are never used silently.
+- Template: 1080×1920 30fps H.264 yuv420p, mint vocab card, clip, black subtitle bar, ~17s, 5 clips max. Assembly/composition reuse Phases 7 and 9 (`isMockFixture` still rejected).
+
+### Run one job from the dashboard (:3001)
+
+1. `npm run db:migrate` then `npm run dev` (API :3000) and `npm run dashboard:dev` (:3001).
+2. Sign in → create a project with pipeline **Japanese vocab (Bundai)**.
+3. On the project page, **Upload Video** (owned MP4).
+4. New job → pipeline japanese-vocab → target word / romaji / meaning / cues JSON that actually contains that word → create.
+5. Watch job progress; Review Center shows the rendered reel.
+
+```env
+VIDEO_PROVIDER=mock
+VIDEO_UPLOAD_MAX_BYTES=104857600
+COMPOSITION_SUBTITLE_FONT_FILE=
+```

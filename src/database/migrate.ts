@@ -7,6 +7,7 @@ import { migration004CreateWorkflowLogs } from './migrations/004_create_workflow
 import { migration005CreateJobSteps } from './migrations/005_create_job_steps.js';
 import { migration006CreateContentReviews } from './migrations/006_create_content_reviews.js';
 import { migration007CreateAuthAndMembership } from './migrations/007_create_auth_and_membership.js';
+import { migration008JapaneseVocabAndUploads } from './migrations/008_japanese_vocab_and_uploads.js';
 import { logger } from '../utils/logger.js';
 
 export interface Migration {
@@ -23,6 +24,7 @@ export const MIGRATIONS: Migration[] = [
   migration005CreateJobSteps,
   migration006CreateContentReviews,
   migration007CreateAuthAndMembership,
+  migration008JapaneseVocabAndUploads,
 ];
 
 function ensureMigrationsTable(db: AppDatabase): void {
